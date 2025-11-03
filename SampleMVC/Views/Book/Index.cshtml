@@ -1,0 +1,276 @@
+﻿ @* @model IEnumerable<SampleMVC.Model.Book> *@
+ @{
+    ViewData["Title"] = "Grid";
+    
+}
+@section Scripts {
+
+    <script type="text/javascript">
+        function onDeleteClick(e) {
+            e.preventDefault();
+
+            var tr = $(e.target).closest("tr");
+            var dataItem = $("#gridLogAll").data("kendoGrid").dataItem(tr);
+            console.log("Clicked delete for book ID: " + dataItem.Id);
+
+
+            $("<div></div>").kendoConfirm({
+                title: "حذف",
+                content: "آیا از حذف کردن اطمینان دارید؟",
+                actions: [
+                    { text: "لغو", action: function () { this.close(); console.log("Delete canceled"); } },
+                    { text: "حذف", action: function () { console.log("Delete confirmed"); deleteBook(dataItem.Id); } }
+                ]
+            }).data("kendoConfirm").open();
+        }
+
+
+        function deleteBook(bookId) {
+            var deleteUrl = '@Url.Action("DeleteBook", "Book", new { id = "__id__" })'.replace("__id__", bookId);
+            console.log("Attempting to delete book from URL: " + deleteUrl);
+
+            $.ajax({
+                url: deleteUrl,
+                type: 'DELETE',
+                success: function (result) {
+                    console.log("Successfully deleted book");
+
+                    $("#gridLogAll").data("kendoGrid").dataSource.read();
+                    $("#gridLogAll").data("kendoGrid").refresh();
+                },
+                error: function (xhr) {
+                    console.log("Error deleting book: ", xhr.responseText);
+                    alert("An error occurred while deleting the book.");
+                }
+            });
+        }
+
+        function onEditClick(e) {
+            e.preventDefault();
+
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            var id = dataItem.Id;
+
+
+            window.location.href = '@Url.Action("Edit", "Book")/' + id;
+        }
+        // editformajax
+        function rowId() {
+            var grid = $("#gridLogAll").data("kendoGrid");
+            var selectedRow = grid.select();
+            var dataItem = grid.dataItem(selectedRow);
+
+            if (!dataItem) {
+                alert("No row selected.");
+                return;
+            }
+
+
+            console.log("Selected book ID:", dataItem.Id);
+
+
+            $("#Edit").data('id', dataItem.Id);
+
+
+            $('#Title').val(dataItem.Title);
+            $('#Name').val(dataItem.Name);
+            $('#Description').val(dataItem.Description);
+            var dropdownlist = $("#bookGenres").data("kendoDropDownList");
+            dropdownlist.select(function (res) {
+                return res.Value === dataItem.bookGenres;
+            });
+            var currentImage = dataItem.ImagePath ? dataItem.ImagePath : '/images/default.jpg';
+            $('#imagePreview').attr('src', currentImage).show();
+            $("#Edit").show();
+        }
+
+        function updateBook() {
+            var bookId = $('#Edit').data('id');
+
+            if (!bookId) {
+                alert('No book selected to update.');
+                return;
+            }
+            console.log("Updating book with ID:", bookId);
+
+            var selectedGenre = $('#bookGenres').data("kendoDropDownList").value();
+
+            
+            var uploadWidget = $("#ImageFile").data("kendoUpload");
+            var fileData = uploadWidget.getFiles()[0]; 
+
+            var formData = new FormData();
+            formData.append('Id', bookId);
+            formData.append('Title', $('#Title').val());
+            formData.append('Name', $('#Name').val());
+            formData.append('Description', $('#Description').val());
+            formData.append('bookGenres', selectedGenre);
+
+            
+            if (fileData) {
+                formData.append('ImageFile', fileData.rawFile);
+            }
+
+            $.ajax({
+                url: '@Url.Action("Update", "Book")/' + bookId,
+                type: 'POST',
+                data: formData,
+                processData: false, 
+                contentType: false, 
+                success: function (response) {
+                    $("#gridLogAll").data("kendoGrid").dataSource.read();
+                    var notification = $("#gridNotification").data("kendoNotification");
+                    notification.show({
+                        message: "با موفقیت ارسال شد"
+                    }, "success");
+                    closeEditForm();
+                },
+                error: function (request, status, error) {
+                    var notification = $("#gridNotification").data("kendoNotification");
+                    notification.show({
+                        message: "با خطا مواجه شد"
+                    }, "error");
+                }
+            });
+        }
+
+        function closeEditForm() {
+            $("#Edit").hide();
+        }
+        function GetImage(imagePath) {
+            if (imagePath) {
+                var imageUrl = imagePath;
+                return '<img src="' + imageUrl + '" title="image" height="50" alt="image"/>';
+            } else {
+                return '<img src="/images/default.jpg" title="default" height="50" alt="default"/>';
+            }
+        }
+
+
+
+    </script>
+}
+<div class="text-center">
+    <h1 class="display-4">Kendo</h1>
+    @(Html.Kendo().Grid<SampleMVC.Models.BookViewModel>() 
+        .Name("gridLogAll")
+        .Columns(columns =>
+        {
+            columns.Bound(c => c.Id).Hidden();
+            columns.Bound(c => c.Title).Title("عنوان");
+            columns.Bound(c => c.Description).Title("توضیحات").Encoded(false); 
+            columns.Bound(c => c.Name).Title("نویسنده");
+            columns.Bound(c => c.bookGenres)
+            .ClientTemplate("#= bookGenreString #")
+                .Title("ژانر");
+            columns.Bound(c => c.ImagePath)
+            .Title("تصویر")
+            .ClientTemplate("#=GetImage(data.ImagePath)#")
+            .HtmlAttributes(new { style = "text-align: center; width: 30%; min-width: 60px;" });
+
+            columns.Command(command =>
+            {
+                command.Custom("Edit").Click("onEditClick").Text("تغییرات");
+                command.Custom("Delete").Click("onDeleteClick").Text(" حذف ");
+            }).Title("اقدامات").Width(100);
+           
+        })
+        .Selectable()
+        .Sortable()
+        .Filterable()
+        .Pageable(pageable => pageable
+        .Refresh(true)
+        .ButtonCount(5)
+        )
+        .Events(e => e.Change("rowId"))
+        .DataSource(dataSource => dataSource
+        .Ajax()
+        .Read(read => read.Action("GetBooks", "Book"))
+        .PageSize(5)
+
+        )
+        )
+</div>
+
+
+
+@* adding edit form *@
+<div id="Edit" style="display:none; margin-top:10px" class="row g-3 align-items-center">
+    <div class="Edit" style="width:100%;" >
+
+        <div >
+            <table style="width:100%">
+                <tr>
+                    <td style="text-align:right" >
+                        تصویر
+                    </td>
+                    <td style="text-align:right;">
+                        @(Html.Kendo().Upload()
+                            .Name("ImageFile")
+                            .HtmlAttributes(new { id = "ImageFile" })
+                            )
+                            
+                       
+                    </td>
+                    <td>
+                        <img id="imagePreview" src="" alt="Current Image" style="max-width: 100px; display: none;" />
+                    </td>
+                </tr>
+                <tr>
+                    <td style="text-align:right">
+                        عنوان
+                    </td>
+                    <td style="text-align:right;">
+                        @(Html.Kendo().TextBox().Name("Title").HtmlAttributes(new { id = "Title", Tittle = "عنوان:" }))
+
+                    </td>
+                </tr>
+                <tr>
+                    <td style="text-align:right">
+                        نویسنده
+                    </td>
+                    <td style="text-align:right;">
+                        @(Html.Kendo().TextBox().Name("Name").HtmlAttributes(new { id = "Name", Tittle = "نویسنده:" }))
+
+                    </td>
+                </tr>
+                <tr>
+                    <td style="text-align:right">
+                        توضیحات
+                    </td>
+                    <td style="text-align:right;">
+                        @(Html.Kendo().TextBox().Name("Description").HtmlAttributes(new { id = "Description", Tittle = "توضیحات:" }))
+
+                    </td>
+                </tr>
+                <tr>
+                    <td style="text-align:right">ژانر</td>
+                    <td style="text-align:right;">
+                        @(Html.Kendo().DropDownList()
+                            .Name("bookGenres") 
+                            .DataTextField("Text")
+                            .DataValueField("Value")
+                            .DataSource(source =>
+                            {
+                                source.Read(read => read.Action("GetGenres", "Book")); 
+                            })
+                           
+                            )
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div style="text-align: right; width:100%; margin-top:7%;">
+
+            <button id="btnCancelEdit" type="button" class="k-button" value="Cancel" onclick="closeEditForm()">
+                انصراف
+            </button>
+            
+            <button id="btnEditContact" type="button" onclick="updateBook()" class="k-button" value="Edit" style="width: 75px;">
+                ثبت
+            </button>
+        </div>
+    </div>
+
+
+</div>

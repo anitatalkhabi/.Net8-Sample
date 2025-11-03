@@ -1,0 +1,6 @@
+﻿namespace SampleMVC.Reports
+{
+    public class MyReport
+    {
+    }
+}

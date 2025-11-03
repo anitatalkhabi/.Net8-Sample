@@ -1,0 +1,82 @@
+﻿@model SampleMVC.Model.Book;
+@{
+    ViewData["Title"] = "Edit";
+    Layout = "_Layout";
+}
+@section Scripts {
+
+    <script src="~/ckeditor/ckeditor.js"></script>
+
+    <script type="module">
+
+        ClassicEditor
+            .create(document.querySelector('#Description'))
+            .catch(error => {
+                console.error(error);
+            });
+
+
+    </script>
+} 
+<div class="text-center">
+
+    <form id="userForm" style="text-align: right;" method="post" action="@Url.Action("Edit", "Book")">
+        <h3>ایجاد کتاب</h3>
+        <p>
+            <label for="imageFile" class="required">آپلود تصویر کتاب</label><br />
+            @(Html.Kendo().Upload()
+                .Name("imageFile")
+                .HtmlAttributes(new { id = "imageFile" })
+                .Multiple(false)
+                .ShowFileList(true)
+
+                )
+        </p>
+        <p>
+            <label for="UserName" class="required"> نویسنده</label><br />
+            @(Html.Kendo().TextBox()
+                .Name("Name")
+                .Value(Model.Name)
+
+                )
+        </p>
+        <p>
+            <label for="PersonnelCode">نام کتاب</label><br />
+            @(Html.Kendo().TextBox()
+                .Name("Title")
+                .Value(Model.Title)
+                )
+        </p>
+        <p>
+            <label for="Name" class="required">توضیحات</label><br />
+            @*  @(Html.Kendo().TextBox()
+            .Name("Description")
+            .Value(Model.Description)
+            ) *@
+            <textarea id="Description" name="Description" asp-for="Description"></textarea>
+        </p>
+        <p>
+            <label for="Genre" class="required">ژانر کتاب</label><br />
+            @(Html.Kendo().DropDownList()
+                .Name("bookGenres")
+                .DataTextField("Name")
+                .DataValueField("Id")
+                .BindTo(ViewBag.Genres ?? new List<object>())
+                .Value(Model.bookGenres.ToString()) 
+                ) 
+        </p>
+        
+        <p style="text-align: right;">
+            <button class="k-button k-primary" type="submit">ثبت</button>
+        </p>
+        <p>
+            <button class="print-button" onclick="downloadEditPdf(@Model.Id)">Print PDF</button>
+        </p>
+    </form>
+
+</div>
+<script>
+    function downloadEditPdf(bookId) {
+        window.open('/Book/GenerateEditPdf?id=' + bookId, '_blank');
+    }
+</script>

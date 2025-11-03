@@ -1,0 +1,54 @@
+﻿@model SampleMVC.Model.Book;
+@{
+    ViewData["Title"] = "FormKendo";
+    Layout = "_Layout";
+}
+
+<div class="text-center">
+
+                            <form id="userForm" style="text-align: right;" method="post" action="@Url.Action("Create", "Book")">
+                                <h3>ایجاد کتاب</h3>
+                                <p>
+                                    <label for="imageFile" class="required">آپلود تصویر کتاب</label><br />
+                                    @(Html.Kendo().Upload()
+                                    .Name("imageFile")
+                                    .Multiple(false) 
+                                    .ShowFileList(true)
+                                      )
+                                </p>
+                                <p>
+                                    <label for="UserName" class="required"> نویسنده</label><br />
+                                    @(Html.Kendo().TextBox()
+                                          .Name("Name")
+                                          
+                                    )
+                                </p>
+                                <p>
+                                    <label for="PersonnelCode">نام کتاب</label><br />
+                                    @(Html.Kendo().TextBox()
+                                          .Name("Title")
+                                          
+                                    )
+                                </p>
+                                <p>
+                                    <label for="Name" class="required">توضیحات</label><br />
+                                    @(Html.Kendo().TextBox()
+                                          .Name("Description")
+                                          
+                                    )
+                                </p>
+                                <p>
+                                    <label for="Genre" class="required">ژانر کتاب</label><br />
+                                    @(Html.Kendo().DropDownList()
+                                        .Name("bookGenres") 
+                                        .DataTextField("Name") 
+                                        .DataValueField("Id") 
+                                        .BindTo(ViewBag.Genres) 
+                                        )
+                                </p>
+                                <p style="text-align: right;">
+                                    <button class="k-button k-primary" type="submit">ثبت</button>
+                                </p>
+                            </form>
+
+</div>

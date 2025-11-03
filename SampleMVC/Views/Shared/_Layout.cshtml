@@ -1,0 +1,172 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>@ViewData["Title"] - SampleMVC</title>
+
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+
+   
+    <link href="~/css/Kendo/kendo.bootstrap-main.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/Kendo/kendo.classic-opal.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="~/css/Kendo/kendo.rtl.min.css" type="text/css" />
+    @* lyoutCss *@
+    <link rel="stylesheet" href="~/Content/Css/bootstrap-theme.css">
+    <link rel="stylesheet" href="~/Content/Css/rtl.css">
+    <link rel="stylesheet" href="~/Content/Fonts/font-awesome.min.css">
+    <link rel="stylesheet" href="~/Content/Ionicons/ionicons.min.css">
+    <link rel="stylesheet" href="~/Content/Css/AdminLTE.css">
+    <link rel="stylesheet" href="~/Content/Css/skins/_all-skins.min.css">
+
+    <link rel="stylesheet" href="~/css/site.css" />
+
+    <script src="~/Scripts/Kendo/jquery.min.js"></script>
+    <script src="~/Scripts/kendo/jszip.min.js"></script>
+    <script src="~/Scripts/Kendo/kendo.all.min.js"></script>
+    <script src="~/Scripts/Kendo/kendo.aspnetmvc.min.js"></script>
+    <script src="~/Scripts/kendo/kendo.culture.fa-IR.min.js"></script>
+    <script src="~/Scripts/kendo/kendo.messages.fa-IR.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/Scripts/site.js" asp-append-version="true"></script>
+    <script src="~/Content/jquery/demo.js"></script>
+   
+   
+</head>
+<body class="hold-transition k-rtl skin-blue sidebar-mini">
+   
+    <div class="wrapper">
+
+        <header class="main-header">
+            <!-- Logo -->
+            <a href="../../index2.html" class="logo">
+               
+                <span class="logo-mini">پنل</span>
+               
+                <span class="logo-lg"><b>کنترل پنل مدیریت</b></span>
+            </a>
+          
+            <nav class="navbar navbar-static-top">
+             
+                <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button">
+                    <span class="sr-only">Toggle navigation</span>
+                </a>
+
+
+
+            </nav>
+        </header>
+        <!-- right side column. contains the logo and sidebar -->
+        <aside class="main-sidebar">
+
+            <section class="sidebar">
+
+                <ul class="sidebar-menu" data-widget="tree">
+
+
+                    <li>
+                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">
+                            <i class="fa fa-files-o"></i>
+                            <span>Home</span>
+                    
+                        </a>
+                 
+                    </li>
+
+                    <li>
+                        <a class="nav-link text-dark" asp-area="" asp-controller="Book" asp-action="Index">
+                            <i class="fa fa-pie-chart"></i>
+                            <span>Grid</span>
+                      
+                        </a>
+                      
+                    </li>
+                    <li>
+                        <a class="nav-link text-dark" asp-area="" asp-controller="Book" asp-action="FormAjax">
+                            <i class="fa fa-laptop"></i>
+                            <span>FormAjax</span>
+                        
+                        </a>
+                   
+                    </li>
+                    <li>
+                        <a class="nav-link text-dark" asp-area="" asp-controller="Book" asp-action="FormKendo">
+                            <i class="fa fa-laptop"></i>
+                            <span>FormKendo</span>
+                        
+                        </a>
+                   
+                    </li>
+
+                </ul>
+            </section>
+            <!-- /.sidebar -->
+        </aside>
+
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper">
+            <!-- Content Header (Page header) -->
+            <section class="content-header">
+            </section>
+
+            <!-- Main content -->
+            <section class="content p-3">
+                <main role="main" class="p-3">
+                    @RenderBody()
+                </main>
+                @*  Notification div *@
+                <div id="notification-container"></div>
+                <div>
+                    @(Html.Kendo().Notification()
+                        .Name("gridNotification")
+                        .AppendTo("#notification-container")
+                        .HideOnClick(true)
+                        .AllowHideAfter(200)
+                        .Templates(t =>
+                        {
+                            t.Add().Type("error").ClientTemplateID("errorTemplate"); //Specify a template for errors;
+                            t.Add().Type("success").ClientTemplateID("successTemplate"); //Specify a template for success;
+                        })
+                        )
+                </div>
+                @**@
+            </section>
+            <!-- /.content -->
+        </div>
+        <!-- /.content-wrapper -->
+
+        <footer class="main-footer text-rigth">
+            <strong>Copyleft &copy; 2014-2017</strong>
+        </footer>
+
+        <div class="control-sidebar-bg"></div>
+    </div>
+    <!-- ./wrapper -->
+    <!-- jQuery 3 -->
+  
+    <script src="~/Content/jquery/bootstrap.min.js"></script>
+    <script src="~/Content/jquery/jquery.slimscroll.min.js"></script>
+    <script src="~/Content/jquery/fastclick.js"></script>
+    <script src="~/Content/jquery/adminlte.min.js"></script>
+
+  
+    <script>
+        $(document).ready(function () {
+            $('.sidebar-menu').tree()
+        })
+    </script>
+    @*  Notification template *@
+    <script id="errorTemplate" type="text/x-kendo-template">
+        <p>#= message #</p>
+    </script>
+
+    <script id="successTemplate" type="text/x-kendo-template">
+        <div class="edit-success">
+            <span class="k-icon k-i-check-circle"></span><span>#= message #</span>
+        </div>
+    </script>
+    @**@
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
